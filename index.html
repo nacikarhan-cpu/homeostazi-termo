@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Termoregülasyon - Karma Soru Sınavı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #f8fafc; }
+        .correct { background-color: #4ade80 !important; color: white; border-color: #22c55e !important; }
+        .wrong { background-color: #f87171 !important; color: white; border-color: #dc2626 !important; }
+        .selected { border: 3px solid #3b82f6 !important; background-color: #eff6ff; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .btn-hover { transition: all 0.2s ease; }
+        .btn-hover:hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-4">
+
+    <!-- Giriş Bölümü -->
+    <div id="intro-screen" class="max-w-2xl w-full bg-white rounded-3xl shadow-2xl p-8 mt-10 fade-in border border-orange-100">
+        <div class="flex justify-center mb-4 text-5xl">🌡️</div>
+        <h1 class="text-3xl font-bold text-orange-600 text-center mb-6">Termoregülasyon Karma Soru Sınavı</h1>
+        <div class="space-y-4 text-gray-700">
+            <p class="font-semibold text-lg text-center text-blue-800">Hoş geldin Genç Biyolog! 👋</p>
+            <p>Bu interaktif testte; <b>Endoterm</b> ve <b>Ektoterm</b> canlıların çevre sıcaklığına verdikleri tepkileri inceleyeceğiz.</p>
+            <ul class="list-disc list-inside space-y-2 bg-orange-50 p-5 rounded-2xl border border-orange-200">
+                <li><b>Soru Sayısı:</b> 25 Karma Soru</li>
+                <li><b>Format:</b> Çoktan Seçmeli (A-E), Çoklu Seçim, D/Y, Eşleştirme, Sıralama</li>
+                <li><b>Kazanımlar:</b> Hipotalamus, Vazodilatasyon, Metabolizma Grafikleri</li>
+            </ul>
+        </div>
+        <button onclick="startQuiz()" class="w-full mt-8 bg-orange-600 text-white font-bold py-4 rounded-2xl shadow-lg hover:bg-orange-700 btn-hover text-xl uppercase tracking-wider">Sınava Başla 🔥</button>
+    </div>
+
+    <!-- Sınav Bölümü -->
+    <div id="quiz-screen" class="hidden max-w-3xl w-full bg-white rounded-3xl shadow-2xl p-8 mt-6 fade-in mb-20 border border-blue-100">
+        <div class="flex justify-between items-center mb-6 border-b pb-4">
+            <span id="question-index" class="text-orange-600 font-bold text-lg italic italic">Yükleniyor...</span>
+            <button onclick="quitQuiz()" class="text-gray-400 hover:text-red-500 font-medium text-sm flex items-center gap-1 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg> Sınavı Bırak
+            </button>
+        </div>
+
+        <div id="question-container" class="space-y-6">
+            <h2 id="question-text" class="text-xl font-bold text-gray-800 leading-relaxed"></h2>
+            <div id="answer-options" class="grid gap-3"></div>
+            <div id="feedback-area" class="hidden p-5 rounded-2xl font-semibold text-center border-2"></div>
+        </div>
+
+        <div class="mt-8 flex justify-end">
+            <button id="next-btn" onclick="nextQuestion()" class="hidden bg-blue-600 text-white font-bold py-3 px-10 rounded-xl hover:bg-blue-700 btn-hover flex items-center gap-2">
+                Sıradaki Soru 
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Sonuç Bölümü -->
+    <div id="result-screen" class="hidden max-w-2xl w-full bg-white rounded-3xl shadow-2xl p-8 mt-10 fade-in text-center border-4 border-orange-200">
+        <h2 class="text-4xl font-extrabold text-orange-600 mb-6 italic italic">🎯 Başarı Karnen</h2>
+        <div id="badge-area" class="text-7xl mb-6">🎖️</div>
+        <p id="success-message" class="text-2xl font-bold text-gray-700 mb-6 px-4"></p>
+        
+        <div class="grid grid-cols-2 gap-4 mb-8">
+            <div class="bg-orange-50 p-5 rounded-3xl border border-orange-100">
+                <p class="text-gray-500 text-sm uppercase font-bold">Doğru</p>
+                <p id="correct-q" class="text-4xl font-black text-green-500">0</p>
+            </div>
+            <div class="bg-red-50 p-5 rounded-3xl border border-red-100">
+                <p class="text-gray-500 text-sm uppercase font-bold">Yanlış</p>
+                <p id="wrong-q" class="text-4xl font-black text-red-500">0</p>
+            </div>
+        </div>
+
+        <button onclick="location.reload()" class="w-full bg-orange-600 text-white font-bold py-5 rounded-2xl hover:bg-orange-700 transition shadow-xl text-lg">Hatalarımı Telafi Etmek İçin Tekrarla!</button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full text-center p-6 bg-white border-t mt-8 shadow-inner">
+        <p class="text-gray-400 font-bold tracking-widest uppercase text-xs">Tasarım: Naci Karhan</p>
+    </footer>
+
+    <script>
+        const allQuestions = [
+            // ÇOKTAN SEÇMELİ (5 SEÇENEKLİ) - 5 ADET
+            {
+                type: 'single',
+                question: "Çevre sıcaklığı arttıkça metabolizma hızı azalan ancak çevre sıcaklığı ekstrem değerlere ulaştığında bazal metabolizmanın üzerine çıkan canlı grubu hangisidir?",
+                options: ["Ektoterm Canlılar", "Endoterm Canlılar", "Poikiloterm Canlılar", "Soğukkanlı Canlılar", "Heteroterm Canlılar"],
+                correct: 1,
+                explain: "Endotermler (insan gibi) soğukta vücut ısısını korumak için metabolizmayı hızlandırır. Sıcaklık çok arttığında ise terleme ve solunum gibi soğutma mekanizmaları için yine enerji harcarlar."
+            },
+            {
+                type: 'single',
+                question: "Sıcak bir günde insan vücudunda gerçekleşen termoregülasyon olaylarından hangisi yanlıştır?",
+                options: ["Deri yüzeyindeki damarlar genişler (Vazodilatasyon).", "Terleme ile buharlaşma sonucu ısı kaybı sağlanır.", "İskelet kaslarında titreme meydana gelir.", "Metabolizma hızı düşürülmeye çalışılır.", "Hipotalamus ısı merkezini uyarır."],
+                correct: 2,
+                explain: "Titreme, vücut ısısı düştüğünde ısı üretmek için yapılan bir eylemdir. Sıcakta titreme gerçekleşmez."
+            },
+            {
+                type: 'single',
+                question: "Ektoterm (soğukkanlı) canlıların vücut ısısını düzenlemek için başvurduğu en yaygın yöntem hangisidir?",
+                options: ["Titreme ile ısı üretme", "Deri altı yağ tabakasını kalınlaştırma", "Davranışsal adaptasyonlar (Güneşe çıkma, gölgeye kaçma)", "Kahverengi yağ dokusunu yakma", "Terleme ile ısı atma"],
+                correct: 2,
+                explain: "Ektotermler içsel ısı üretemezler. Isılarını çevreye göre davranışsal olarak (güneşlenerek veya gölgeye geçerek) ayarlarlar."
+            },
+            {
+                type: 'single',
+                question: "Vücut ısısının kontrol merkezi olan hipotalamus, hangi durumda sempatik sinirleri uyararak deri damarlarının büzülmesini sağlar?",
+                options: ["Vücut sıcaklığı normalin üzerine çıktığında", "Vücut sıcaklığı normalin altına düştüğünde", "Egzersiz anında kaslar ısındığında", "Yemek yedikten hemen sonra", "Ateşli bir hastalık sırasında"],
+                correct: 1,
+                explain: "Vücut sıcaklığı düştüğünde, ısı kaybını önlemek için deri damarları büzülür (vazokonstriksiyon) ve kan iç organlara yönlendirilir."
+            },
+            {
+                type: 'single',
+                question: "Bergmann kuralına göre, soğuk iklimlerde yaşayan memelilerin sıcak iklimlerdekilere göre daha büyük vücutlu olmasının temel nedeni nedir?",
+                options: ["Daha fazla besin bulabilmeleri", "Yüzey alanı / Hacim oranını azaltarak ısı kaybını minimize etmek", "Düşmanlarından korunmak için daha güçlü olmak", "Daha kalın kürk taşıyabilmek için geniş yüzeye ihtiyaç duymak", "Hızlı koşabilmek için uzun bacaklara sahip olmak"],
+                correct: 1,
+                explain: "Büyük vücutlarda hacim yüzey alanına göre daha fazladır. Bu durum, birim hacim başına dışarıya verilen ısı kaybını azaltır."
+            },
+
+            // ÇOKLU SEÇMELİ (ÇOKLU DOĞRU) - 5 ADET
+            {
+                type: 'multi',
+                question: "Aşağıdaki canlılardan hangileri endoterm (sıcakkanlı) sınıfına girer? (Birden fazla seçiniz)",
+                options: ["Kuşlar", "Sürüngenler", "Memeliler", "Kurbağalar"],
+                correct: [0, 2],
+                explain: "Kuşlar ve memeliler endotermdir; vücut ısılarını metabolik yollarla sabit tutarlar."
+            },
+            {
+                type: 'multi',
+                question: "Soğuk bir ortama giren bir insanda hangilerinin gerçekleşmesi beklenir?",
+                options: ["Tiroksin hormonu salgısının artması", "Deri yüzeyindeki damarların genişlemesi", "İskelet kaslarının kontrolsüz kasılması (Titreme)", "Ter bezlerinin aktivitesinin artması"],
+                correct: [0, 2],
+                explain: "Tiroksin metabolizmayı hızlandırır, titreme ısı üretir. Damarlar büzülür, terleme ise azalır."
+            },
+            {
+                type: 'multi',
+                question: "Ektoterm canlılar için hangileri doğrudur?",
+                options: ["Vücut sıcaklıkları çevre sıcaklığına paralel değişir.", "Metabolizma hızları düşüktür.", "Isı üretimi için yüksek miktarda besine ihtiyaç duyarlar.", "Kış uykusuna yatabilirler."],
+                correct: [0, 1, 3],
+                explain: "Ektotermlerin metabolizması düşüktür, bu yüzden endotermlere göre çok daha az besinle hayatta kalabilirler."
+            },
+            {
+                type: 'multi',
+                question: "Vücut sıcaklığının dengelenmesinde (Homeostasi) görev alan yapılar hangileridir?",
+                options: ["Hipotalamus", "Ter bezleri", "İskelet kasları", "Deri damarları"],
+                correct: [0, 1, 2, 3],
+                explain: "Hepsi termoregülasyonun efektör veya kontrol merkezi elemanlarıdır."
+            },
+            {
+                type: 'multi',
+                question: "Aşağıdaki adaptasyonlardan hangileri ısı kaybını artırmaya yöneliktir?",
+                options: ["Geniş kulak yapısı (Allen kuralı)", "Kalın kürk tabakası", "Sık soluk alıp verme (Köpeklerde dil dışarıda)", "Vücutta yağ depolama"],
+                correct: [0, 2],
+                explain: "Geniş kulaklar ve dilden buharlaşma ısıyı dışarı atmaya yarar. Kürk ve yağ yalıtım sağlar."
+            },
+
+            // DOĞRU-YANLIŞ - 5 ADET
+            {
+                type: 'tf',
+                question: "Endoterm canlıların birim vücut ağırlığı başına enerji ihtiyacı, ektoterm canlılara göre çok daha fazladır.",
+                options: ["Doğru", "Yanlış"],
+                correct: 0,
+                explain: "Sıcakkanlı kalabilmek için sürekli enerji yakmak zorundadırlar."
+            },
+            {
+                type: 'tf',
+                question: "Sürüngenlerin vücut ısısı, hava sıcaklığı düştükçe metabolizma hızlarının artmasıyla sabit tutulur.",
+                options: ["Doğru", "Yanlış"],
+                correct: 1,
+                explain: "Sürüngenler ektotermdir; hava soğursa metabolizmaları yavaşlar, ısılarını artıramazlar."
+            },
+            {
+                type: 'tf',
+                question: "İnsanda vücut sıcaklığı yükseldiğinde kıl kasıcı kaslar kasılarak kılları dikleştirir.",
+                options: ["Doğru", "Yanlış"],
+                correct: 1,
+                explain: "Kılların dikleşmesi soğukta ısıyı hapsetmek içindir. Sıcakta kıllar yatık durur."
+            },
+            {
+                type: 'tf',
+                question: "Kahverengi yağ dokusu, titreme olmaksızın ısı üretimi (Non-shivering thermogenesis) sağlar.",
+                options: ["Doğru", "Yanlış"],
+                correct: 0,
+                explain: "Özellikle bebeklerde ve kış uykusuna yatan memelilerde bulunan bu doku doğrudan ısı üretir."
+            },
+            {
+                type: 'tf',
+                question: "Terleme, suyun yüksek buharlaşma ısısı sayesinde vücuttan ısı enerjisi götürür.",
+                options: ["Doğru", "Yanlış"],
+                correct: 0,
+                explain: "Fiziksel bir kuraldır; sıvıdan gaza geçen su, çevresinden ısı çeker."
+            },
+
+            // EŞLEŞTİRME - 5 ADET
+            {
+                type: 'match',
+                question: "Canlıları çevre sıcaklığına göre sınıflandırınız.",
+                left: ["Endoterm", "Ektoterm", "Kış Uykusu", "Allen Kuralı", "Hipotalamus"],
+                right: ["Memeliler ve Kuşlar", "Balık ve Sürüngen", "Metabolizmayı minimuma indirme", "Çıkıntıların (kulak vb.) boyutu", "Vücudun termostatı"],
+                correctPairs: {0:0, 1:1, 2:2, 3:3, 4:4},
+                explain: "Temel kavramlar ve temsil ettikleri gruplar/kurallar eşleştirilmiştir."
+            },
+            {
+                type: 'match',
+                question: "Isı dengesi mekanizmalarını etkileriyle eşleştiriniz.",
+                left: ["Vazokonstriksiyon", "Vazodilatasyon", "Tiroksin Artışı", "Terleme", "Titreme"],
+                right: ["Isı kaybını azaltır", "Isı kaybını artırır", "Metabolik ısıyı artırır", "Buharlaşma ile soğutma", "Kas hareketiyle ısı üretimi"],
+                correctPairs: {0:0, 1:1, 2:2, 3:3, 4:4},
+                explain: "Damar büzülmesi ısıyı korur, genişlemesi ısıyı atar."
+            },
+            {
+                type: 'match',
+                question: "Adaptasyon örneklerini amaçlarıyla eşleştiriniz.",
+                left: ["Büyük Kulaklar", "Küçük Vücut Çıkıntıları", "Güneşlenme", "Yeraltı Yuvaları", "Kalın Balina Yağı"],
+                right: ["Isı Atımı (Sıcak İklim)", "Isı Koruması (Soğuk İklim)", "Dışardan Isı Alma", "Aşırı Sıcaktan Korunma", "Su İçinde Yalıtım"],
+                correctPairs: {0:0, 1:1, 2:2, 3:3, 4:4},
+                explain: "Farklı ortamlar için geliştirilen biyolojik çözümler."
+            },
+            {
+                type: 'match',
+                question: "Sıcaklik ve Metabolizma ilişkisini eşleştiriniz.",
+                left: ["Kertenkele (20°C)", "Kertenkele (40°C)", "İnsan (20°C)", "İnsan (37°C)", "Ayı (Kış uykusu)"],
+                right: ["Düşük Metabolizma", "Yüksek Metabolizma", "Yüksek Metabolizma (Isınma için)", "Bazal Metabolizma", "Minimum Metabolizma"],
+                correctPairs: {0:0, 1:1, 2:2, 3:3, 4:4},
+                explain: "Ektotermler dışarıya, endotermler içerideki ihtiyaca göre enerji yakar."
+            },
+            {
+                type: 'match',
+                question: "Isı iletim yollarını tanımlarıyla eşleştiriniz.",
+                left: ["Radyasyon", "Kondüksiyon", "Konveksiyon", "Evaporasyon", "İzolasyon"],
+                right: ["Elektromanyetik dalga ile ısı yayımı", "Temas yoluyla ısı aktarımı", "Hava/Sıvı akımıyla ısı kaybı", "Sıvının gaza dönüşmesi", "Isı kaybını önleyen yapı"],
+                correctPairs: {0:0, 1:1, 2:2, 3:3, 4:4},
+                explain: "Fiziğin biyolojiye uygulandığı ısı aktarım yolları."
+            },
+
+            // SIRALAMA - 5 ADET
+            {
+                type: 'order',
+                question: "Vücut sıcaklığı düştüğünde gerçekleşen olayları sıraya koyunuz.",
+                items: ["Reseptörlerin uyarılması", "Hipotalamusun uyarılması", "Tiroit bezinin uyarılması", "Tiroksin salgılanması", "Metabolizmanın hızlanması"],
+                correctOrder: [0, 1, 2, 3, 4],
+                explain: "Hormonal ve sinirsel yanıt zinciri bu şekilde ilerler."
+            },
+            {
+                type: 'order',
+                question: "Sıcak bir günde vücudun soğuma adımlarını sıralayınız.",
+                items: ["Kan sıcaklığının artması", "Hipotalamusun ısı merkezinin aktivasyonu", "Deri damarlarının genişlemesi", "Deri yüzeyine yakın kan akışının artması", "Dışarıya ısı yayılımı"],
+                correctOrder: [0, 1, 2, 3, 4],
+                explain: "Sıcak kan hipotalamusu uyarır, o da damarları genişleterek ısıyı yüzeye taşır."
+            },
+            {
+                type: 'order',
+                question: "Endoterm canlıda çevre sıcaklığı 40°C'den 5°C'ye düşerken metabolizma hızı nasıl değişir?",
+                items: ["Yüksek (Soğutma için)", "Normal (Termal nötr bölge)", "Artışa geçme", "Maksimum Isı Üretimi"],
+                correctOrder: [0, 1, 2, 3],
+                explain: "Aşırı sıcakta enerji harcanır, orta sıcaklıkta rahattır, hava soğudukça ısınmak için hızlanır."
+            },
+            {
+                type: 'order',
+                question: "Bir ektoterm canlının sabah aktivitesini sıralayınız.",
+                items: ["Güneşe çıkma", "Vücut sıcaklığının yükselmesi", "Enzimlerin optimum hıza ulaşması", "Metabolizmanın hızlanması", "Besin arama ve hareket"],
+                correctOrder: [0, 1, 2, 3, 4],
+                explain: "Ektotermler 'ısınmadan' işlev göremezler."
+            },
+            {
+                type: 'order',
+                question: "Aşırı soğukta vücut savunma hiyerarşisini sıralayınız (İlk tepkiden sona).",
+                items: ["Damar büzülmesi", "Titreme", "Tiroksin ve adrenalin artışı", "Hücre donması (Ekstrem)"],
+                correctOrder: [0, 1, 2, 3],
+                explain: "Vücut önce fiziksel koruma (damar), sonra mekanik üretim (titreme), sonra kimyasal üretim (hormon) yapar."
+            }
+        ];
+
+        let quizData = [];
+        let currentIndex = 0;
+        let score = { correct: 0, wrong: 0 };
+        let selectedItems = []; 
+        let currentMatch = { left: null, right: null, leftEl: null, rightEl: null };
+        let userMatches = {};
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function startQuiz() {
+            quizData = shuffle([...allQuestions]);
+            document.getElementById('intro-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function quitQuiz() {
+            if(confirm("Sınavı yarıda bırakmak istiyor musun?")) location.reload();
+        }
+
+        function showQuestion() {
+            const q = quizData[currentIndex];
+            document.getElementById('question-index').innerText = `Soru ${currentIndex + 1} / ${quizData.length}`;
+            document.getElementById('question-text').innerText = q.question;
+            const optionsDiv = document.getElementById('answer-options');
+            optionsDiv.innerHTML = '';
+            document.getElementById('feedback-area').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            selectedItems = [];
+            userMatches = {};
+
+            const labels = ["A", "B", "C", "D", "E"];
+
+            if (q.type === 'single' || q.type === 'tf') {
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = "p-4 text-left border-2 border-gray-100 rounded-2xl hover:bg-orange-50 transition font-medium shadow-sm bg-white text-gray-700 flex items-start gap-3";
+                    
+                    if(q.type === 'single') {
+                        btn.innerHTML = `<span class='bg-gray-100 text-gray-500 w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0'>${labels[idx]}</span> <span>${opt}</span>`;
+                    } else {
+                        btn.innerText = opt;
+                    }
+                    
+                    btn.onclick = () => checkSingle(idx, btn);
+                    optionsDiv.appendChild(btn);
+                });
+            } else if (q.type === 'multi') {
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = "p-4 text-left border-2 border-gray-100 rounded-2xl hover:bg-blue-50 transition font-medium flex justify-between items-center bg-white shadow-sm text-gray-700";
+                    btn.innerHTML = `<span>${opt}</span> <div class='w-6 h-6 border-2 border-gray-300 rounded flex items-center justify-center check-box'></div>`;
+                    btn.onclick = () => {
+                        btn.classList.toggle('selected');
+                        const dot = btn.querySelector('.check-box');
+                        dot.innerHTML = btn.classList.contains('selected') ? '✓' : '';
+                        dot.style.backgroundColor = btn.classList.contains('selected') ? '#3b82f6' : 'transparent';
+                        dot.style.color = 'white';
+                    };
+                    optionsDiv.appendChild(btn);
+                });
+                const confirmBtn = document.createElement('button');
+                confirmBtn.className = "mt-4 bg-orange-600 text-white p-4 rounded-2xl font-bold shadow-lg hover:bg-orange-700";
+                confirmBtn.innerText = "Seçimleri Onayla";
+                confirmBtn.onclick = checkMulti;
+                optionsDiv.appendChild(confirmBtn);
+            } else if (q.type === 'match') {
+                const matchContainer = document.createElement('div');
+                matchContainer.className = "grid grid-cols-2 gap-4 mb-4 items-start";
+                
+                const leftCol = document.createElement('div'); leftCol.className = "space-y-2";
+                q.left.forEach((item, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full p-2 border-2 border-gray-100 rounded-xl text-xs bg-white text-gray-600 left-item text-left transition-all";
+                    btn.innerText = item;
+                    btn.onclick = () => selectMatch(idx, 'left', btn);
+                    leftCol.appendChild(btn);
+                });
+
+                const rightCol = document.createElement('div'); rightCol.className = "space-y-2";
+                const rightIndices = q.right.map((_, i) => i);
+                shuffle(rightIndices);
+
+                rightIndices.forEach((originalIdx) => {
+                    const item = q.right[originalIdx];
+                    const btn = document.createElement('button');
+                    btn.className = "w-full p-2 border-2 border-gray-100 rounded-xl text-xs bg-white text-gray-600 right-item text-left transition-all";
+                    btn.innerText = item;
+                    btn.onclick = () => selectMatch(originalIdx, 'right', btn);
+                    rightCol.appendChild(btn);
+                });
+
+                matchContainer.appendChild(leftCol);
+                matchContainer.appendChild(rightCol);
+                optionsDiv.appendChild(matchContainer);
+                
+                const confirmBtn = document.createElement('button');
+                confirmBtn.className = "w-full bg-blue-600 text-white p-3 rounded-2xl font-bold shadow-lg mt-2";
+                confirmBtn.innerText = "Eşleşmeleri Kontrol Et";
+                confirmBtn.onclick = checkMatch;
+                optionsDiv.appendChild(confirmBtn);
+            } else if (q.type === 'order') {
+                const orderIndices = q.items.map((_, i) => i);
+                shuffle(orderIndices);
+
+                orderIndices.forEach((originalIdx) => {
+                    const item = q.items[originalIdx];
+                    const btn = document.createElement('button');
+                    btn.className = "w-full p-3 border-2 border-gray-100 rounded-xl text-left flex justify-between items-center bg-white shadow-sm mb-2 text-gray-700 text-sm";
+                    btn.innerHTML = `<span>${item}</span> <span class='order-badge w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center font-bold text-blue-600 text-xs'></span>`;
+                    btn.onclick = () => {
+                        const indexInSelected = selectedItems.indexOf(originalIdx);
+                        if (indexInSelected === -1) {
+                            selectedItems.push(originalIdx);
+                            btn.querySelector('.order-badge').innerText = selectedItems.length;
+                            btn.classList.add('selected');
+                        } else {
+                            selectedItems = [];
+                            document.querySelectorAll('.order-badge').forEach(el => el.innerText = '');
+                            document.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+                        }
+                    };
+                    optionsDiv.appendChild(btn);
+                });
+                const confirmBtn = document.createElement('button');
+                confirmBtn.className = "mt-4 bg-green-600 text-white p-4 rounded-2xl font-bold w-full shadow-lg";
+                confirmBtn.innerText = "Sıralamayı Kontrol Et";
+                confirmBtn.onclick = checkOrder;
+                optionsDiv.appendChild(confirmBtn);
+            }
+        }
+
+        function selectMatch(idx, side, el) {
+            if (side === 'left') {
+                document.querySelectorAll('.left-item').forEach(b => b.classList.remove('selected'));
+                currentMatch.left = idx; currentMatch.leftEl = el;
+                el.classList.add('selected');
+            } else {
+                document.querySelectorAll('.right-item').forEach(b => b.classList.remove('selected'));
+                currentMatch.right = idx; currentMatch.rightEl = el;
+                el.classList.add('selected');
+            }
+
+            if (currentMatch.left !== null && currentMatch.right !== null) {
+                userMatches[currentMatch.left] = currentMatch.right;
+                currentMatch.leftEl.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
+                currentMatch.rightEl.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
+                currentMatch.leftEl.innerHTML += " 🔗";
+                currentMatch.left = null; currentMatch.right = null;
+                currentMatch.leftEl = null; currentMatch.rightEl = null;
+            }
+        }
+
+        function checkSingle(idx, btn) {
+            const q = quizData[currentIndex];
+            const isCorrect = idx === q.correct;
+            giveFeedback(isCorrect, q.explain);
+            btn.classList.add(isCorrect ? 'correct' : 'wrong');
+        }
+
+        function checkMulti() {
+            const q = quizData[currentIndex];
+            const selected = [];
+            document.querySelectorAll('#answer-options button.selected').forEach(btn => {
+                const index = Array.from(btn.parentNode.children).indexOf(btn);
+                selected.push(index);
+            });
+            const isCorrect = JSON.stringify(selected.sort()) === JSON.stringify(q.correct.sort());
+            giveFeedback(isCorrect, q.explain);
+        }
+
+        function checkMatch() {
+            const q = quizData[currentIndex];
+            const isCorrect = JSON.stringify(userMatches) === JSON.stringify(q.correctPairs);
+            giveFeedback(isCorrect, q.explain);
+        }
+
+        function checkOrder() {
+            const q = quizData[currentIndex];
+            const isCorrect = JSON.stringify(selectedItems) === JSON.stringify(q.correctOrder);
+            giveFeedback(isCorrect, q.explain);
+        }
+
+        function giveFeedback(isCorrect, explain) {
+            const area = document.getElementById('feedback-area');
+            area.classList.remove('hidden');
+            
+            if (isCorrect) {
+                score.correct++;
+                area.innerHTML = "<div class='text-2xl mb-1'>🔔 TEBRİKLER!</div><div class='text-sm opacity-80'>(Doğru Cevap Sesi Simülasyonu)</div>";
+                area.className = "p-5 rounded-2xl font-bold text-center bg-green-50 text-green-700 border-green-200";
+            } else {
+                score.wrong++;
+                area.innerHTML = `<div class='text-2xl mb-1'>❌ DİKKAT!</div><div class='text-sm font-normal'>${explain}</div>`;
+                area.className = "p-5 rounded-2xl font-bold text-center bg-red-50 text-red-700 border-red-200";
+            }
+            document.getElementById('next-btn').classList.remove('hidden');
+            document.querySelectorAll('#answer-options button').forEach(b => b.onclick = null);
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const total = quizData.length;
+            const percent = Math.round((score.correct / total) * 100);
+            
+            document.getElementById('correct-q').innerText = score.correct;
+            document.getElementById('wrong-q').innerText = score.wrong;
+
+            let msg = "";
+            let badge = "";
+            if (percent >= 90) { badge = "🔥🥇🔥"; msg = "Müthiş! Termoregülasyonun kralı/kraliçesi sensin. Isın her zaman sabit kalsın!"; }
+            else if (percent >= 70) { badge = "🥈✨"; msg = "Çok iyi! Endotermler gibi enerjiksin."; }
+            else if (percent >= 50) { badge = "🥉💪"; msg = "Fena değil, ama enzimlerin hızı için biraz daha tekrar şart."; }
+            else { badge = "❄️🧊❄️"; msg = "Sanırım biraz üşüdük... Kaynaklara tekrar göz atıp ısınmaya ne dersin?"; }
+
+            document.getElementById('badge-area').innerText = badge;
+            document.getElementById('success-message').innerText = msg;
+        }
+    </script>
+</body>
+</html>
